@@ -54,8 +54,8 @@ repos:
   rev:  master
   hooks:
   - id: blacken-docs
-- repo: https://github.com/hcodes/yaspeller.git
-  rev: master
+- repo: https://github.com/streetsidesoftware/cspell-cli
+  rev: v10.7.0
   hooks:
-  - id: yaspeller
+  - id: cspell
     types: [markdown]

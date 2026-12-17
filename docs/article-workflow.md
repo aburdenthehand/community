@@ -12,9 +12,8 @@ _Table of contents_
     - [shfmt](#shfmt)
     - [Spell checking articles](#spell-checking-articles)
   - [Troubleshooting](#troubleshooting)
-    - [Yaspeller](#yaspeller)
+    - [cspell](#cspell)
       - [New words on dictionary](#new-words-on-dictionary)
-      - [Repeated words](#repeated-words)
     - [Prettier](#prettier)
     - [CI/CD](#cicd)
       - [Common](#common)
@@ -107,57 +106,34 @@ In case of any failure during the checks performed by `shfmt`, please review the
 
 ### Spell checking articles
 
-Next step is to cover spell checking, so that we can locate usual typos:
+Next step is to cover spell checking, so that we can locate usual typos like `abstration` instead of `abstraction`.
 
-- repeated words like `to to do xxx`
-- word typos like `abstration` instead of `abstraction`
-- etc
-
-This is achieved via `yaspeller` tool and the `yaspeller-ci` hook.
-
-We're going to install it using the `npm` installer so that it gets into the `node_modules` folder of the repository, and later, enable it to use with `pre-commit` (it installs a new hook overwriting the one from pre-commit so that both work together):
+This is achieved via the [`cspell`](https://cspell.org) tool, which runs locally as the `cspell` hook defined in `.pre-commit-config.yaml` and is configured by `.cspell.json`. It requires `npm` to be available so that `pre-commit` can install it:
 
 ```sh
 sudo dnf install npm
-npm install --save-dev pre-commit
-npm install --save-dev yaspeller-ci
-pre-commit install -f
+pre-commit install
 ```
 
-With above commands we're ready to spell check the repository contents by running `npm test` (as defined in `package.json`) or when using `git commit`.
+With above commands we're ready to spell check Markdown files when using `git commit`, or on demand with:
+
+```sh
+pre-commit run cspell --all-files
+```
 
 ## Troubleshooting
 
-After the tools are in place, when a new commit is performed, `pre-commit` hook will perform several checks, the first one by `yaspeller-ci` will trigger a spell check on the files.
+After the tools are in place, when a new commit is performed, `pre-commit` hook will perform several checks, including a spell check on the changed Markdown files by `cspell`.
 
-### Yaspeller
+### cspell
 
 #### New words on dictionary
 
-For each error, check correct word syntax, and if something is still ok, but reported, consider expanding the dictionary in `.yaspeller.json` to add a new word.
+For each error, check correct word syntax, and if something is still ok, but reported, consider expanding the `words` list in `.cspell.json` to add a new word.
 
-As a good practice, ensure that all words except last one contain a `,` afterwards, and also, use sorting so that next user can quickly find if a word is there or not, and add it.
+As a good practice, keep the list sorted so that next user can quickly find if a word is there or not. Matching is case-insensitive and possessive forms (`'s`) are accepted automatically, so only the base form of a word is needed.
 
-You can use code editors with a 'trick' to maintain the file:
-
-- just add a `,` to the last word
-- allow editor to apply formatting so that words in same line are separated into individual, etc
-- select the lines so that you perform sorting of the words
-- finally, remove the `,` after the last word in dictionary
-
-#### Repeated words
-
-Yaspeller can also check for repeated words, this is a bit tricky, as it does so by removing code blocks, etc. Default settings we use, do ignore words with numbers and report repeated words, so it might happen that a sentence like:
-
-    In case of the `Bare Metal Operator` the branch
-
-Above sentence will report duplicated `the` because when `yaspeller` removes the code block, will just contain `the the` together.
-
-It can be fixed by adding a `,` (which in fact, should be there)
-
-    In case of the `Bare Metal Operator`, the branch
-
-The hard part is to determine or find where it happened, probably easiest way is to start removing parts of the text on a temporary file, until the error is no reported and then, compare the last text that was removed to locate the error reported.
+Code blocks, inline code, HTML tags, URLs and words containing digits are not spell checked.
 
 ### Prettier
 
